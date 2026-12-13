@@ -1,5 +1,6 @@
 # Bunaberry Coffee Roasters
 
-Website for bunaberry.co.uk, hosted on Cloudflare Pages.
+Website for bunaberry.co.uk, deployed as a Cloudflare Worker with static assets.
 
-- `public/` is the site that gets deployed (build output directory).
+- `public/` holds the static site.
+- `wrangler.jsonc` is the Worker config. Pushes to `main` deploy automatically via Cloudflare Workers Builds.
