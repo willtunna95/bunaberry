@@ -26,6 +26,8 @@
     "shop-preview": {
       "name": "bunaberry-shop-preview",
       "workers_dev": true,
+      // Keep variables added in the Cloudflare dashboard when a new build deploys.
+      "keep_vars": true,
       "routes": [],
       "d1_databases": [
         { "binding": "DB", "database_name": "bunaberry", "database_id": "bc9b4981-8915-4775-948e-b8908308bc43" }
