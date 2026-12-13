@@ -3,6 +3,7 @@
 //   POST /api/stripe-webhook  -> records paid orders (D1, when bound)
 // Secrets (set in Cloudflare, never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 import catalogue from "../data/products.json";
+import { subscribe } from "./subscribe.js";
 
 const variants = new Map();
 for (const p of catalogue.products) for (const v of p.variants) variants.set(v.id, { p, v });
@@ -15,6 +16,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/checkout" && request.method === "POST") return checkout(request, env, url);
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return webhook(request, env);
+    if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);
   },
@@ -133,6 +135,7 @@ async function webhook(request, env) {
     } catch (e) { console.error("line items fetch failed", e.message); }
 
     console.log("ORDER", JSON.stringify({ ...order, lines }));
+    if (env.DB) await ensureOrderTables(env.DB);
     const seen = env.DB && (await env.DB.prepare("SELECT 1 FROM orders WHERE id = ?").bind(order.id).first());
     if (env.DB && !seen) {
       await env.DB.batch([
@@ -145,4 +148,16 @@ async function webhook(request, env) {
     }
   }
   return json({ received: true });
+}
+
+// Mirrors migrations/0001_orders.sql so a fresh database works without a manual step.
+async function ensureOrderTables(db) {
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created TEXT NOT NULL, email TEXT, name TEXT, phone TEXT,
+      address TEXT, amount_total INTEGER NOT NULL, amount_shipping INTEGER NOT NULL DEFAULT 0, livemode INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'paid', roasted_at TEXT, posted_at TEXT, tracking TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS order_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL REFERENCES orders(id),
+      variant_id TEXT, grind TEXT, description TEXT, qty INTEGER NOT NULL, amount INTEGER NOT NULL)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS order_lines_order ON order_lines(order_id)`),
+  ]);
 }

@@ -30,7 +30,9 @@ function layout({ title, description, body, path }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description || "Small-batch speciality coffee from Bunaberry Coffee Roasters.")}">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23e8452c'/></svg>">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to content</a>
@@ -40,7 +42,7 @@ ${NAV.map(([href, label]) => `<a href="${href}"${path.startsWith(href) ? ' aria-
 </nav>
 <header class="header">
   <div class="header-side"><a class="btn small ghost" href="/shop/">Shop</a></div>
-  <a class="logo" href="/">Bunaberry<small>Coffee Roasters</small></a>
+  <a class="logo" href="/"><img src="/img/bunaberry-symbol.png" alt="" width="40" height="40" style="display:inline-block;vertical-align:middle;margin-right:8px">Bunaberry<small>Coffee Roasters</small></a>
   <div class="header-side right"><a class="btn small" href="/cart/">Basket: <span class="cart-count" data-cart-count>0</span></a></div>
 </header>
 <main id="main">
@@ -109,6 +111,7 @@ function productPage(p) {
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, "src/assets"), join(out, "assets"), { recursive: true });
+cpSync(join(root, "src/static"), out, { recursive: true });
 
 const ctx = {
   "{{PRODUCT_GRID}}": data.products.map(productCard).join("\n"),
