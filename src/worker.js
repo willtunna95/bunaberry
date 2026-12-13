@@ -2,6 +2,7 @@
 //   POST /api/checkout        -> creates a Stripe Checkout Session from the basket
 //   POST /api/stripe-webhook  -> records paid orders (D1, when bound)
 // Secrets (set in Cloudflare, never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
+// Plain variable (public): STRIPE_PUBLISHABLE_KEY turns on embedded checkout at /checkout/
 import catalogue from "../data/products.json";
 import { subscribe } from "./subscribe.js";
 
@@ -66,9 +67,18 @@ async function checkout(request, env, url) {
   const s = catalogue.shipping;
   const shipping = subtotal >= s.free_over_pence ? 0 : s.standard_pence;
   const origin = env.SITE_URL || url.origin;
+  // Embedded Checkout keeps the customer on our own /checkout/ page. It needs the
+  // publishable key (a public value) in the browser; without it, fall back to
+  // Stripe's hosted page.
+  const embedded = Boolean(env.STRIPE_PUBLISHABLE_KEY);
   params.set("mode", "payment");
-  params.set("success_url", `${origin}/thanks/?session_id={CHECKOUT_SESSION_ID}`);
-  params.set("cancel_url", `${origin}/cart/`);
+  if (embedded) {
+    params.set("ui_mode", "embedded_page");
+    params.set("return_url", `${origin}/thanks/?session_id={CHECKOUT_SESSION_ID}`);
+  } else {
+    params.set("success_url", `${origin}/thanks/?session_id={CHECKOUT_SESSION_ID}`);
+    params.set("cancel_url", `${origin}/cart/`);
+  }
   params.set("shipping_address_collection[allowed_countries][0]", "GB");
   params.set("phone_number_collection[enabled]", "true");
   params.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
@@ -78,6 +88,7 @@ async function checkout(request, env, url) {
 
   try {
     const session = await stripe(env, "checkout/sessions", params);
+    if (embedded) return json({ clientSecret: session.client_secret, publishableKey: env.STRIPE_PUBLISHABLE_KEY });
     return json({ url: session.url });
   } catch (e) {
     console.error("checkout failed", e.message);

@@ -128,3 +128,6 @@ footer.site .logo { color: var(--accent); }
 footer.site .legal { margin-top: 36px; font-size: .8rem; opacity: .6; }
 .cart-count { display: inline-block; min-width: 1.4em; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Embedded Stripe Checkout */
+.checkout-mount { max-width: 1000px; margin: 1.5rem auto 0; min-height: 420px; }

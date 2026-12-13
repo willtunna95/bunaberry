@@ -85,23 +85,55 @@
     render();
   }
 
+  async function startCheckout() {
+    const res = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: load() }),
+    });
+    const out = await res.json();
+    if (!res.ok || !(out.url || out.clientSecret)) throw new Error(out.error || "Checkout is not available yet.");
+    return out;
+  }
+
+  // Basket button: go to our own checkout page (or Stripe's hosted page as a fallback).
   async function checkout(e) {
     const btn = e.currentTarget;
     const err = document.querySelector("[data-error]");
     btn.disabled = true; btn.textContent = "Loading…"; err.textContent = "";
     try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: load() }),
-      });
-      const out = await res.json();
-      if (!res.ok || !out.url) throw new Error(out.error || "Checkout is not available yet.");
-      window.location.href = out.url;
+      const out = await startCheckout();
+      if (out.url) { window.location.href = out.url; return; }
+      sessionStorage.setItem("bunaberry_checkout", JSON.stringify(out));
+      window.location.href = "/checkout/";
     } catch (ex) {
       err.textContent = ex.message;
       btn.disabled = false; btn.textContent = "Checkout";
     }
+  }
+
+  // /checkout/ page: mount Stripe's embedded payment form.
+  const mountEl = document.querySelector("[data-checkout-mount]");
+  if (mountEl) {
+    (async () => {
+      const err = document.querySelector("[data-error]");
+      try {
+        if (!load().length) { window.location.replace("/cart/"); return; }
+        let out = null;
+        try { out = JSON.parse(sessionStorage.getItem("bunaberry_checkout")); } catch {}
+        sessionStorage.removeItem("bunaberry_checkout");
+        if (!out?.clientSecret) out = await startCheckout();
+        if (out.url) { window.location.href = out.url; return; }
+        if (typeof Stripe !== "function") throw new Error("Couldn't load the payment form. Please refresh the page.");
+        const stripe = Stripe(out.publishableKey);
+        const page = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: async () => out.clientSecret });
+        mountEl.textContent = "";
+        page.mount(mountEl);
+      } catch (ex) {
+        mountEl.textContent = "";
+        err.textContent = ex.message;
+      }
+    })();
   }
 
   if (document.querySelector("[data-clear-cart]")) save([]);
