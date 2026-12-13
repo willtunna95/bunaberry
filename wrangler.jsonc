@@ -2,6 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bunaberry",
   "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "bunaberry.co.uk", "custom_domain": true },
+    { "pattern": "www.bunaberry.co.uk", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
