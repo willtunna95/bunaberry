@@ -25,7 +25,18 @@
   p.lede { max-width:32rem; margin-top:2.2rem; font-size:1.15rem; line-height:1.6; }
   .soon { display:inline-block; margin-top:2.4rem; padding:.6rem 1.4rem; border:1px solid var(--ink); border-radius:999px;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; }
-  footer { position:fixed; bottom:1.2rem; font-family: system-ui, sans-serif; font-size:.75rem; color:var(--muted); }
+  .signup { margin-top:2.4rem; width:100%; max-width:30rem; }
+  .signup p.label { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:.95rem; margin-bottom:.8rem; }
+  .signup form { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; }
+  .signup input[type=email] { flex:1 1 14rem; min-width:0; font:1rem system-ui, sans-serif; padding:.75rem 1rem; border:1.5px solid var(--ink); border-radius:999px; background:#fffaf0; color:var(--ink); }
+  .signup button { font:600 .8rem system-ui, sans-serif; letter-spacing:.2em; text-transform:uppercase; padding:.8rem 1.4rem; border-radius:999px; border:1.5px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  .signup button[disabled] { opacity:.6; cursor:wait; }
+  .signup .small { font-family: system-ui, sans-serif; font-size:.75rem; color:var(--muted); margin-top:.8rem; line-height:1.5; }
+  .signup .small a { color:var(--muted); }
+  .signup .msg { font-family: system-ui, sans-serif; margin-top:.8rem; font-weight:600; min-height:1.4em; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  footer a { color:var(--muted); }
+  footer { margin-top:3rem; font-family: system-ui, sans-serif; font-size:.75rem; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -34,6 +45,34 @@
   <div class="sub">Coffee Roasters</div>
   <p class="lede">Small-batch speciality coffee is coming back. We're firing up a new roaster and will be open for orders soon.</p>
   <div class="soon">Coming soon</div>
-  <footer>&copy; Bunaberry Coffee Roasters</footer>
+  <div class="signup" id="signup">
+    <p class="label">Be first to know when the shop opens.</p>
+    <form method="post" action="/api/subscribe" data-signup>
+      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <label for="email" class="hp">Email address</label>
+      <input type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email">
+      <button type="submit">Notify me</button>
+    </form>
+    <p class="msg" role="status" aria-live="polite" data-msg></p>
+    <p class="small">We'll email you when we launch and about new coffees. No spam, unsubscribe any time. See our <a href="/privacy">privacy notice</a>.</p>
+  </div>
+  <footer>&copy; Bunaberry Coffee Roasters &middot; <a href="/privacy">Privacy</a></footer>
+  <script>
+  (function(){
+    var f=document.querySelector('[data-signup]'), m=document.querySelector('[data-msg]');
+    var q=new URLSearchParams(location.search).get('subscribed');
+    if(q==='1') m.textContent="You're on the list. We'll be in touch when we launch.";
+    if(q==='0') m.textContent="Please enter a valid email address.";
+    f.addEventListener('submit',function(e){
+      e.preventDefault(); var b=f.querySelector('button'); b.disabled=true; m.textContent='';
+      fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({email:f.email.value,website:f.website.value,source:'coming-soon'})})
+      .then(function(r){return r.json();})
+      .then(function(d){ m.textContent=d.message; if(d.ok) f.reset(); })
+      .catch(function(){ m.textContent='Something went wrong. Please try again.'; })
+      .then(function(){ b.disabled=false; });
+    });
+  })();
+  </script>
 </body>
 </html>

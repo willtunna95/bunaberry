@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bunaberry",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "routes": [
     { "pattern": "bunaberry.co.uk", "custom_domain": true },
@@ -8,6 +9,12 @@
   ],
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bunaberry", "database_id": "bc9b4981-8915-4775-948e-b8908308bc43" }
+  ],
+  "observability": { "enabled": true }
 }
