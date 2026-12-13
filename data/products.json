@@ -1,0 +1,50 @@
+{
+  "_note": "PLACEHOLDER products and prices until William confirms the range. Prices are in pence. The Worker reads this file to price checkout, so the browser can never set its own prices.",
+  "shipping": {
+    "standard_pence": 395,
+    "free_over_pence": 3000,
+    "label": "Royal Mail Tracked 48"
+  },
+  "products": [
+    {
+      "slug": "house-espresso",
+      "name": "House Espresso",
+      "origin": "Brazil & Colombia",
+      "notes": ["Milk chocolate", "Hazelnut", "Red apple"],
+      "roast": "Espresso",
+      "blurb": "A sweet, forgiving espresso that loves milk. Our everyday house coffee.",
+      "colour": "#e8452c",
+      "variants": [
+        { "id": "house-espresso-250", "label": "250g", "price_pence": 950 },
+        { "id": "house-espresso-1kg", "label": "1kg", "price_pence": 3200 }
+      ]
+    },
+    {
+      "slug": "ethiopia-guji",
+      "name": "Ethiopia Guji",
+      "origin": "Guji, Ethiopia",
+      "notes": ["Peach", "Jasmine", "Bergamot"],
+      "roast": "Filter",
+      "blurb": "Floral and juicy washed Ethiopian. Brilliant as a pour over.",
+      "colour": "#f2a93b",
+      "variants": [
+        { "id": "ethiopia-guji-250", "label": "250g", "price_pence": 1150 },
+        { "id": "ethiopia-guji-1kg", "label": "1kg", "price_pence": 3900 }
+      ]
+    },
+    {
+      "slug": "decaf-colombia",
+      "name": "Decaf Colombia",
+      "origin": "Huila, Colombia",
+      "notes": ["Caramel", "Orange", "Cocoa"],
+      "roast": "Omni",
+      "blurb": "Sugarcane decaf that still tastes like proper coffee. Good any time of day.",
+      "colour": "#5b7f6e",
+      "variants": [
+        { "id": "decaf-colombia-250", "label": "250g", "price_pence": 1050 },
+        { "id": "decaf-colombia-1kg", "label": "1kg", "price_pence": 3500 }
+      ]
+    }
+  ],
+  "grinds": ["Whole bean", "Espresso", "Aeropress", "V60 / Filter", "Cafetière"]
+}

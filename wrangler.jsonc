@@ -1,13 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bunaberry",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  "build": { "command": "node build.mjs" },
   "routes": [
     { "pattern": "bunaberry.co.uk", "custom_domain": true },
     { "pattern": "www.bunaberry.co.uk", "custom_domain": true }
   ],
   "assets": {
-    "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+  // Later: add a D1 binding named DB for orders (see migrations/), and set
+  // STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET as Worker secrets in Cloudflare.
 }
