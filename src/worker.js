@@ -2,7 +2,7 @@
 //   POST /api/checkout        -> creates a Stripe Checkout Session from the basket
 //   POST /api/stripe-webhook  -> records paid orders (D1, when bound)
 // Secrets (set in Cloudflare, never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
-// Plain variable (public): STRIPE_PUBLISHABLE_KEY turns on embedded checkout at /checkout/
+// STRIPE_PUBLISHABLE_KEY (public, but stored as a secret so deploys keep it) turns on our own /checkout/ page
 import catalogue from "../data/products.json";
 import { subscribe } from "./subscribe.js";
 
@@ -16,6 +16,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/checkout" && request.method === "POST") return checkout(request, env, url);
+    if (url.pathname === "/api/checkout-status" && request.method === "GET") return checkoutStatus(env, url);
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return webhook(request, env);
     if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
@@ -67,13 +68,13 @@ async function checkout(request, env, url) {
   const s = catalogue.shipping;
   const shipping = subtotal >= s.free_over_pence ? 0 : s.standard_pence;
   const origin = env.SITE_URL || url.origin;
-  // Embedded Checkout keeps the customer on our own /checkout/ page. It needs the
-  // publishable key (a public value) in the browser; without it, fall back to
-  // Stripe's hosted page.
+  // Our own /checkout/ page builds the form from Stripe Elements (ui_mode "elements"),
+  // so customers stay on the site. It needs the publishable key (a public value) in
+  // the browser; without it, fall back to Stripe's hosted page.
   const embedded = Boolean(env.STRIPE_PUBLISHABLE_KEY);
   params.set("mode", "payment");
   if (embedded) {
-    params.set("ui_mode", "embedded_page");
+    params.set("ui_mode", "elements");
     params.set("return_url", `${origin}/thanks/?session_id={CHECKOUT_SESSION_ID}`);
   } else {
     params.set("success_url", `${origin}/thanks/?session_id={CHECKOUT_SESSION_ID}`);
@@ -94,6 +95,18 @@ async function checkout(request, env, url) {
     console.error("checkout failed", e.message);
     return json({ error: "Sorry, checkout failed. Please try again." }, 502);
   }
+}
+
+// Used by the thanks page: did this Checkout Session actually complete?
+async function checkoutStatus(env, url) {
+  const id = url.searchParams.get("session_id") || "";
+  if (!env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]+$/.test(id)) return json({ error: "Bad request" }, 400);
+  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${id}`, {
+    headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
+  });
+  if (!res.ok) return json({ error: "Not found" }, 404);
+  const s = await res.json();
+  return json({ status: s.status, payment_status: s.payment_status });
 }
 
 // Stripe signature check (https://docs.stripe.com/webhooks#verify-manually)

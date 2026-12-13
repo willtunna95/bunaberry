@@ -97,6 +97,7 @@
   }
 
   // Basket button: go to our own checkout page (or Stripe's hosted page as a fallback).
+  // The session is handed to /checkout/ through sessionStorage so it isn't created twice.
   async function checkout(e) {
     const btn = e.currentTarget;
     const err = document.querySelector("[data-error]");
@@ -112,30 +113,18 @@
     }
   }
 
-  // /checkout/ page: mount Stripe's embedded payment form.
-  const mountEl = document.querySelector("[data-checkout-mount]");
-  if (mountEl) {
-    (async () => {
-      const err = document.querySelector("[data-error]");
-      try {
-        if (!load().length) { window.location.replace("/cart/"); return; }
-        let out = null;
-        try { out = JSON.parse(sessionStorage.getItem("bunaberry_checkout")); } catch {}
-        sessionStorage.removeItem("bunaberry_checkout");
-        if (!out?.clientSecret) out = await startCheckout();
-        if (out.url) { window.location.href = out.url; return; }
-        if (typeof Stripe !== "function") throw new Error("Couldn't load the payment form. Please refresh the page.");
-        const stripe = Stripe(out.publishableKey);
-        const page = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: async () => out.clientSecret });
-        mountEl.textContent = "";
-        page.mount(mountEl);
-      } catch (ex) {
-        mountEl.textContent = "";
-        err.textContent = ex.message;
-      }
-    })();
+  const thanks = document.querySelector("[data-clear-cart]");
+  if (thanks) {
+    const id = new URLSearchParams(location.search).get("session_id");
+    if (!id) save([]);
+    else fetch(`/api/checkout-status?session_id=${encodeURIComponent(id)}`)
+      .then((r) => r.json())
+      .then((s) => {
+        if (s.status === "open") {
+          thanks.innerHTML = '<h1 class="display">Payment not completed</h1><p>Your payment didn\'t go through, so nothing has been charged. Your basket is still saved.</p><p><a class="btn" href="/cart/">Back to basket</a></p>';
+        } else save([]);
+      })
+      .catch(() => save([]));
   }
-
-  if (document.querySelector("[data-clear-cart]")) save([]);
   renderCount();
 })();
