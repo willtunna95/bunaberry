@@ -15,8 +15,16 @@
     "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true },
-  "preview_urls": true,
-  "previews": { "preview_urls": true }
+  "previews": {},
+  // Shop preview while the coming soon page is live:
+  // separate Worker deployed with `npx wrangler deploy --env shop-preview`
+  "env": {
+    "shop-preview": {
+      "name": "bunaberry-shop-preview",
+      "workers_dev": true,
+      "routes": []
+    }
+  }
   // Later: add a D1 binding named DB for orders (see migrations/), and set
   // STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET as Worker secrets in Cloudflare.
 }
