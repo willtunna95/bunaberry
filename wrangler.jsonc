@@ -4,10 +4,11 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "build": { "command": "node build.mjs" },
-  "routes": [
-    { "pattern": "bunaberry.co.uk", "custom_domain": true },
-    { "pattern": "www.bunaberry.co.uk", "custom_domain": true }
-  ],
+  // No custom domains on this branch: bunaberry.co.uk and www belong to the
+  // "bunaberry" Worker deployed from main. Add them back here at launch:
+  //   { "pattern": "bunaberry.co.uk", "custom_domain": true },
+  //   { "pattern": "www.bunaberry.co.uk", "custom_domain": true }
+  "routes": [],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
