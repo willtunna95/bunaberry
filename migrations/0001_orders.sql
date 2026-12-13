@@ -17,3 +17,6 @@ CREATE TABLE IF NOT EXISTS order_lines (
   qty INTEGER NOT NULL, amount INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS order_lines_order ON order_lines(order_id);
+-- Added for the admin (the Worker also adds these automatically if missing):
+-- ALTER TABLE orders ADD COLUMN notes TEXT; payment_intent TEXT; carrier TEXT; rm_order_id TEXT; cancelled_at TEXT;
+-- CREATE TABLE order_events (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL);

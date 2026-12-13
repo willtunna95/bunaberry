@@ -13,7 +13,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "bunaberry", "database_id": "bc9b4981-8915-4775-948e-b8908308bc43" }
@@ -34,6 +34,7 @@
       ]
     }
   }
-  // Secrets set in Cloudflare (never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET.
+  // Secrets set in Cloudflare (never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+  // STRIPE_PUBLISHABLE_KEY, ADMIN_PASSWORD, RM_CLICKDROP_API_KEY (optional).
   // Apply migrations/ to the D1 database before taking orders.
 }

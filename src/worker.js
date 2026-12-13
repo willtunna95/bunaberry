@@ -1,10 +1,11 @@
-// Bunaberry Worker: serves the static site (dist/) and two API routes.
+// Bunaberry Worker: serves the static site (dist/), the API routes and the /admin area.
 //   POST /api/checkout        -> creates a Stripe Checkout Session from the basket
 //   POST /api/stripe-webhook  -> records paid orders (D1, when bound)
 // Secrets (set in Cloudflare, never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 // STRIPE_PUBLISHABLE_KEY (public, but stored as a secret so deploys keep it) turns on our own /checkout/ page
 import catalogue from "../data/products.json";
 import { subscribe } from "./subscribe.js";
+import { admin, ensureSchema } from "./admin.js";
 
 const variants = new Map();
 for (const p of catalogue.products) for (const v of p.variants) variants.set(v.id, { p, v });
@@ -19,6 +20,7 @@ export default {
     if (url.pathname === "/api/checkout-status" && request.method === "GET") return checkoutStatus(env, url);
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return webhook(request, env);
     if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);
   },
@@ -142,6 +144,7 @@ async function webhook(request, env) {
       amount_total: s.amount_total,
       amount_shipping: s.total_details?.amount_shipping ?? 0,
       livemode: s.livemode ? 1 : 0,
+      payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id || null,
     };
     let lines = [];
     try {
@@ -159,13 +162,13 @@ async function webhook(request, env) {
     } catch (e) { console.error("line items fetch failed", e.message); }
 
     console.log("ORDER", JSON.stringify({ ...order, lines }));
-    if (env.DB) await ensureOrderTables(env.DB);
+    if (env.DB) await ensureSchema(env.DB);
     const seen = env.DB && (await env.DB.prepare("SELECT 1 FROM orders WHERE id = ?").bind(order.id).first());
     if (env.DB && !seen) {
       await env.DB.batch([
-        env.DB.prepare(`INSERT INTO orders (id, created, email, name, phone, address, amount_total, amount_shipping, livemode, status)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid')`).bind(order.id, order.created, order.email, order.name, order.phone,
-          order.address, order.amount_total, order.amount_shipping, order.livemode),
+        env.DB.prepare(`INSERT INTO orders (id, created, email, name, phone, address, amount_total, amount_shipping, livemode, status, payment_intent)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?)`).bind(order.id, order.created, order.email, order.name, order.phone,
+          order.address, order.amount_total, order.amount_shipping, order.livemode, order.payment_intent),
         ...lines.map((l) => env.DB.prepare(`INSERT INTO order_lines (order_id, variant_id, grind, description, qty, amount) VALUES (?, ?, ?, ?, ?, ?)`)
           .bind(order.id, l.variant_id, l.grind, l.description, l.qty, l.amount)),
       ]);
@@ -174,14 +177,3 @@ async function webhook(request, env) {
   return json({ received: true });
 }
 
-// Mirrors migrations/0001_orders.sql so a fresh database works without a manual step.
-async function ensureOrderTables(db) {
-  await db.batch([
-    db.prepare(`CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created TEXT NOT NULL, email TEXT, name TEXT, phone TEXT,
-      address TEXT, amount_total INTEGER NOT NULL, amount_shipping INTEGER NOT NULL DEFAULT 0, livemode INTEGER NOT NULL DEFAULT 0,
-      status TEXT NOT NULL DEFAULT 'paid', roasted_at TEXT, posted_at TEXT, tracking TEXT)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS order_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL REFERENCES orders(id),
-      variant_id TEXT, grind TEXT, description TEXT, qty INTEGER NOT NULL, amount INTEGER NOT NULL)`),
-    db.prepare(`CREATE INDEX IF NOT EXISTS order_lines_order ON order_lines(order_id)`),
-  ]);
-}
