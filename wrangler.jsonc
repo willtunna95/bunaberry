@@ -16,7 +16,7 @@
   },
   "observability": { "enabled": true },
   "preview_urls": true,
-  "previews": {}
+  "previews": { "preview_urls": true }
   // Later: add a D1 binding named DB for orders (see migrations/), and set
   // STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET as Worker secrets in Cloudflare.
 }
