@@ -17,7 +17,7 @@
       ],
       "roast": "Espresso",
       "blurb": "A sweet, forgiving espresso that loves milk. Our everyday house coffee.",
-      "colour": "#c4803e",
+      "colour": "#8daa96",
       "variants": [
         {
           "id": "house-espresso-250",
@@ -44,7 +44,7 @@
       ],
       "roast": "Filter",
       "blurb": "Floral and juicy washed Ethiopian. Brilliant as a pour over.",
-      "colour": "#25393b",
+      "colour": "#e8dcba",
       "variants": [
         {
           "id": "ethiopia-guji-250",
@@ -71,7 +71,7 @@
       ],
       "roast": "Omni",
       "blurb": "Sugarcane decaf that still tastes like proper coffee. Good any time of day.",
-      "colour": "#5b7f6e",
+      "colour": "#c5d6ca",
       "variants": [
         {
           "id": "decaf-colombia-250",

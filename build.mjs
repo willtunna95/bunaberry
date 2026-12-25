@@ -18,7 +18,7 @@ const NAV = [
 ];
 
 export const bag = (p, size = "") => `<div class="bag ${size}" style="--c:${p.colour}" aria-hidden="true">
-  <div class="bag-brand">Bunaberry</div><div class="bag-face"><div class="bag-smile"></div></div><div class="bag-name">${esc(p.name)}</div></div>`;
+  <div class="bag-brand">Bunaberry</div><div class="bag-face"></div><div class="bag-name">${esc(p.name)}</div></div>`;
 
 function layout({ title, description, body, path }) {
   const publicData = { products: data.products, shipping: data.shipping };
@@ -33,7 +33,7 @@ function layout({ title, description, body, path }) {
 <link rel="preload" href="/fonts/gluten-extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="theme-color" content="#25393b">
+<meta name="theme-color" content="#1f2b1c">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
@@ -44,7 +44,7 @@ ${NAV.map(([href, label]) => `<a href="${href}"${path.startsWith(href) ? ' aria-
 </nav>
 <header class="header">
   <div class="header-side"><a class="btn small ghost" href="/shop/">Shop</a></div>
-  <a class="logo" href="/"><img src="/img/bunaberry-horizontal-copper.svg" alt="Bunaberry Coffee Roasters" width="301" height="42"></a>
+  <a class="logo" href="/"><img src="/img/bunaberry-horizontal-dark.svg" alt="Bunaberry Coffee Roasters" width="301" height="42"></a>
   <div class="header-side right"><a class="btn small" href="/cart/">Basket: <span class="cart-count" data-cart-count>0</span></a></div>
 </header>
 <main id="main">
@@ -117,7 +117,7 @@ cpSync(join(root, "src/static"), out, { recursive: true });
 
 const ctx = {
   "{{PRODUCT_GRID}}": data.products.map(productCard).join("\n"),
-  "{{HERO_BAG}}": bag(data.products[0]),
+  "{{HERO_BAG}}": bag(data.products[1] || data.products[0]),
   "{{FREE_OVER}}": gbp(data.shipping.free_over_pence),
   "{{SHIPPING}}": gbp(data.shipping.standard_pence),
   "{{SHIPPING_LABEL}}": esc(data.shipping.label),

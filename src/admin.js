@@ -91,11 +91,11 @@ export async function logEvent(db, orderId, text) {
 // ---------- layout ----------
 const CSS = `
 @font-face{font-family:Gluten;src:url(/fonts/gluten-extrabold.woff2) format("woff2");font-weight:800;font-display:swap}
-:root{--cream:#ffedce;--paper:#fff8ec;--ink:#25393b;--muted:#55625f;--accent:#9a5f26;--line:#e3d6c2;--ok:#1f7a3d;--info:#1f5fa8;--warn:#b25b00}
+:root{--cream:#f4f0e2;--paper:#fcfaf3;--ink:#1f2b1c;--muted:#4f5a4c;--accent:#3f5a46;--line:#e3d6c2;--ok:#1f7a3d;--info:#1f5fa8;--warn:#b25b00}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
 a{color:inherit}.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
 nav.side{background:var(--ink);color:var(--paper);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
-nav.side .brand{font:800 1.5rem Gluten,"Arial Rounded MT Bold",system-ui,sans-serif;color:#c4803e;padding:4px 10px 14px;text-decoration:none}
+nav.side .brand{font:800 1.5rem Gluten,"Arial Rounded MT Bold",system-ui,sans-serif;color:#8daa96;padding:4px 10px 14px;text-decoration:none}
 nav.side a{color:var(--paper);text-decoration:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between}
 nav.side a:hover,nav.side a[aria-current]{background:#ffffff1a}nav.side .count{background:var(--accent);border-radius:99px;padding:0 8px;font-size:.8rem;font-weight:700}
 nav.side form{margin-top:auto}nav.side button{all:unset;cursor:pointer;padding:8px 10px;opacity:.7}
@@ -304,7 +304,7 @@ ${o.notes ? `<p class="small"><b>Note:</b> ${esc(o.notes)}</p>` : ""}
 <p class="thanks">Thank you for ordering from Bunaberry. Questions? hello@bunaberry.co.uk</p></section>`;
   }).join("");
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Packing slips</title><style>
-body{font:14px/1.45 system-ui,sans-serif;color:#111;margin:0}.bar{padding:12px;background:#ffedce;display:flex;gap:10px;align-items:center}
+body{font:14px/1.45 system-ui,sans-serif;color:#111;margin:0}.bar{padding:12px;background:#f4f0e2;display:flex;gap:10px;align-items:center}
 .slip{width:190mm;min-height:120mm;margin:10mm auto;padding:8mm;border:1px dashed #bbb;page-break-after:always}
 .head{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:12px}
 .brand{display:block;height:26px;width:auto;margin-bottom:4px}.small{font-size:12px;color:#555}

@@ -14,8 +14,8 @@
   // Theme comes from the site's CSS variables, so the rebrand restyles the payment fields too.
   const css = getComputedStyle(document.documentElement);
   const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
-  const accent = v("--accent", "#c4803e");
-  const ink = v("--ink", "#25393b");
+  const accent = v("--accent-text", "#1f2b1c");
+  const ink = v("--ink", "#1f2b1c");
   const appearance = {
     theme: "flat",
     variables: {
