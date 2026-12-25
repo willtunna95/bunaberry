@@ -90,11 +90,12 @@ export async function logEvent(db, orderId, text) {
 
 // ---------- layout ----------
 const CSS = `
-:root{--cream:#f7efe1;--paper:#fffaf2;--ink:#1f1a17;--muted:#6d625a;--accent:#e8452c;--line:#e3d6c2;--ok:#1f7a3d;--info:#1f5fa8;--warn:#b25b00}
+@font-face{font-family:Gluten;src:url(/fonts/gluten-extrabold.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--cream:#ffedce;--paper:#fff8ec;--ink:#25393b;--muted:#55625f;--accent:#9a5f26;--line:#e3d6c2;--ok:#1f7a3d;--info:#1f5fa8;--warn:#b25b00}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
 a{color:inherit}.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
 nav.side{background:var(--ink);color:var(--paper);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
-nav.side .brand{font:900 italic 1.4rem "Arial Black",system-ui,sans-serif;color:var(--accent);padding:4px 10px 14px;text-decoration:none}
+nav.side .brand{font:800 1.5rem Gluten,"Arial Rounded MT Bold",system-ui,sans-serif;color:#c4803e;padding:4px 10px 14px;text-decoration:none}
 nav.side a{color:var(--paper);text-decoration:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between}
 nav.side a:hover,nav.side a[aria-current]{background:#ffffff1a}nav.side .count{background:var(--accent);border-radius:99px;padding:0 8px;font-size:.8rem;font-weight:700}
 nav.side form{margin-top:auto}nav.side button{all:unset;cursor:pointer;padding:8px 10px;opacity:.7}
@@ -294,7 +295,7 @@ async function printPage(db, url) {
   const orders = await getOrders(db, ids);
   const slips = orders.map((o) => {
     const a = addr(o.address);
-    return `<section class="slip"><div class="head"><div><div class="brand">Bunaberry</div><div class="small">Coffee Roasters · bunaberry.co.uk</div></div>
+    return `<section class="slip"><div class="head"><div><img class="brand" src="/img/bunaberry-horizontal-dark.svg" alt="Bunaberry" width="186" height="26"><div class="small">Coffee Roasters · bunaberry.co.uk</div></div>
 <div style="text-align:right"><b>Order ${shortId(o.id)}</b><br><span class="small">${day(o.created)}</span></div></div>
 <div class="addr"><div class="small">Deliver to</div><b>${esc(o.name)}</b><br>${addrLines(a).map(esc).join("<br>")}</div>
 <table><thead><tr><th>Qty</th><th>Coffee</th><th>Grind</th><th>✓</th></tr></thead><tbody>
@@ -303,10 +304,10 @@ ${o.notes ? `<p class="small"><b>Note:</b> ${esc(o.notes)}</p>` : ""}
 <p class="thanks">Thank you for ordering from Bunaberry. Questions? hello@bunaberry.co.uk</p></section>`;
   }).join("");
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Packing slips</title><style>
-body{font:14px/1.45 system-ui,sans-serif;color:#111;margin:0}.bar{padding:12px;background:#f7efe1;display:flex;gap:10px;align-items:center}
+body{font:14px/1.45 system-ui,sans-serif;color:#111;margin:0}.bar{padding:12px;background:#ffedce;display:flex;gap:10px;align-items:center}
 .slip{width:190mm;min-height:120mm;margin:10mm auto;padding:8mm;border:1px dashed #bbb;page-break-after:always}
 .head{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:12px}
-.brand{font:900 italic 22px "Arial Black",sans-serif;color:#e8452c}.small{font-size:12px;color:#555}
+.brand{display:block;height:26px;width:auto;margin-bottom:4px}.small{font-size:12px;color:#555}
 .addr{font-size:17px;margin:10px 0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px;border-bottom:1px solid #ddd}
 .thanks{margin-top:18px;font-style:italic}@media print{.bar{display:none}.slip{border:0;margin:0 auto}}</style></head><body>
 <div class="bar"><button onclick="print()">Print</button><span>${orders.length} packing slip(s)</span></div>

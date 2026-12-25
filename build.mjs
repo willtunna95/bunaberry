@@ -30,8 +30,10 @@ function layout({ title, description, body, path }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description || "Small-batch speciality coffee from Bunaberry Coffee Roasters.")}">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/fonts/gluten-extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#25393b">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
@@ -42,7 +44,7 @@ ${NAV.map(([href, label]) => `<a href="${href}"${path.startsWith(href) ? ' aria-
 </nav>
 <header class="header">
   <div class="header-side"><a class="btn small ghost" href="/shop/">Shop</a></div>
-  <a class="logo" href="/"><img src="/img/bunaberry-symbol.png" alt="" width="40" height="40" style="display:inline-block;vertical-align:middle;margin-right:8px">Bunaberry<small>Coffee Roasters</small></a>
+  <a class="logo" href="/"><img src="/img/bunaberry-horizontal-copper.svg" alt="Bunaberry Coffee Roasters" width="301" height="42"></a>
   <div class="header-side right"><a class="btn small" href="/cart/">Basket: <span class="cart-count" data-cart-count>0</span></a></div>
 </header>
 <main id="main">
@@ -51,7 +53,7 @@ ${body}
 <footer class="site">
   <div class="wrap">
     <div class="cols">
-      <div><a class="logo" href="/">Bunaberry</a><p>Small-batch speciality coffee, roasted in East Sussex.</p></div>
+      <div><a class="logo" href="/"><img src="/img/bunaberry-horizontal-cream.svg" alt="Bunaberry" width="258" height="36"></a><p>Small-batch speciality coffee, roasted in East Sussex.</p></div>
       <div><strong>Shop</strong><a href="/shop/">All coffee</a><a href="/cafes/">Guest coffee for cafés</a><a href="/delivery-returns/">Delivery &amp; returns</a></div>
       <div><strong>Info</strong><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/terms/">Terms of sale</a><a href="/privacy/">Privacy &amp; cookies</a></div>
     </div>
